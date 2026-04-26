@@ -4,6 +4,7 @@ namespace Bitsmind\GraphSql;
 
 use Bitsmind\GraphSql\Models\GraphSqlKey;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 trait QueryAssist
 {
@@ -448,9 +449,23 @@ trait QueryAssist
         if (in_array('_timestamps', $fields) || in_array('*', $fields)) {
             $selects[] = "$tableName.created_at";
             $selects[] = "$tableName.updated_at";
+
+            if ($this->modelUsesSoftDeletes($model)) {
+                $selects[] = "$tableName.deleted_at";
+            }
         }
 
         return $selects;
+    }
+
+
+    protected function modelUsesSoftDeletes($model): bool
+    {
+        return in_array(
+            SoftDeletes::class,
+            class_uses_recursive(get_class($model)),
+            true
+        );
     }
 
 
